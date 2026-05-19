@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة نتائج الطلاب الرقمية - جوال</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+
+        :root{
+            --primary-indigo:#374151;
+            --dark-indigo:#1f2937;
+            --accent-sky:#22c55e;
+            --sky-bg:#d1fae5;
+            --text-light:#f3f4f6;
+            --success:#16a34a;
+            --danger:#dc2626;
+        }
+
+        *{
+            box-sizing:border-box;
+            font-family:'Cairo',sans-serif;
+            transition:all .2s ease;
+        }
+
+        body{
+            background:var(--primary-indigo);
+            margin:0;
+            padding:10px;
+            color:var(--text-light);
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:flex-start;
+        }
+
+        .container{
+            width:100%;
+            max-width:450px;
+            margin:0 auto;
+        }
+
+        .glass-card{
+            background:var(--dark-indigo);
+            border-radius:16px;
+            padding:18px;
+            box-shadow:0 8px 25px rgba(0,0,0,.3);
+            border:1px solid var(--accent-sky);
+            margin-bottom:15px;
+        }
+
+        h2,h3{
+            font-weight:800;
+            color:var(--accent-sky);
+            margin-top:0;
+            font-size:18px;
+        }
+
+        .text-center{
+            text-align:center;
+        }
+
+        .hidden{
+            display:none!important;
+        }
+
+        .input-group{
+            text-align:right;
+            margin-bottom:15px;
+        }
+
+        label{
+            display:block;
+            margin-bottom:6px;
+            font-weight:700;
+            color:var(--accent-sky);
+            font-size:14px;
+        }
+
+        input[type="text"],
+        select{
+            width:100%;
+            padding:12px;
+            border:2px solid var(--accent-sky);
+            border-radius:10px;
+            font-size:15px;
+            font-weight:600;
+            outline:none;
+            background-color:var(--primary-indigo);
+            color:white;
+        }
+
+        .btn{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:700;
+            cursor:pointer;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+        }
+
+        .btn:active{
+            transform:scale(.96);
+        }
+
+        .btn-indigo{
+            background:var(--accent-sky);
+            color:white;
+        }
+
+        .btn-sky{
+            background:transparent;
+            color:var(--accent-sky);
+            border:2px solid var(--accent-sky);
+        }
+
+        .btn-success{
+            background:var(--success);
+            color:white;
+        }
+
+        .btn-danger{
+            background:var(--danger);
+            color:white;
+        }
+
+        .strip-card{
+            background:var(--primary-indigo);
+            border-radius:12px;
+            padding:12px;
+            margin-bottom:10px;
+            border:1px solid var(--accent-sky);
+            display:flex;
+            flex-direction:column;
+            gap:4px;
+        }
+
+        .strip-top{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .strip-title{
+            font-size:15px;
+            font-weight:700;
+            color:white;
+        }
+
+        .strip-meta-row{
+            display:flex;
+            gap:12px;
+            font-size:12px;
+        }
+
+        .text-up{
+            color:#22c55e!important;
+        }
+
+        .text-down{
+            color:#f87171!important;
+        }
+
+        .strip-score-box{
+            border-radius:6px;
+            padding:6px 12px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            background:#2d3748;
+            border:1px solid #4b5563;
+            color:white!important;
+        }
+
+        .grade-pass{
+            color:var(--success)!important;
+            font-weight:800;
+        }
+
+        .grade-fail{
+            color:var(--danger)!important;
+            font-weight:800;
+        }
+
+        .score-value{
+            font-size:16px;
+            font-weight:800;
+        }
+
+        .strip-total-2700{
+            border:2px solid var(--accent-sky);
+            background:var(--dark-indigo);
+        }
+
+        .meta-grid{
+            background:var(--primary-indigo);
+            padding:12px;
+            border-radius:10px;
+            border:1px solid var(--accent-sky);
+        }
+
+        .meta-item{
+            font-size:13px;
+            margin:4px 0;
+            color:white;
+        }
+
+        .meta-item b{
+            color:var(--accent-sky);
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="login-screen">
+
+        <div class="glass-card text-center" style="margin-top:30px;">
+
+            <div style="font-size:40px;">🎓</div>
+
+            <h2>منظومة النتائج الإلكترونية</h2>
+
+            <p style="color:var(--accent-sky);font-size:12px;margin:0 0 15px 0;">
+                وزارة التعليم العالي
+            </p>
+
+            <div class="input-group">
+                <label>رقم الاكتتاب الخاص بالطالب:</label>
+
+                <input type="text"
+                       id="seat-number"
+                       placeholder="الاكتتاب"
+                       style="text-align:center;">
+            </div>
+
+            <button class="btn btn-indigo" onclick="login()">
+                🔐 دخول
+            </button>
+
+            <div id="login-error"
+                 class="hidden"
+                 style="margin-top:10px;background:var(--danger);color:white;padding:10px;border-radius:8px;font-size:13px;font-weight:700;">
+
+                ❌ رقم الاكتتاب غير موجود!
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="dashboard-screen" class="hidden">
+
+        <div class="glass-card"
+             style="padding:12px 15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+
+            <span id="welcome-message"
+                  style="font-size:13px;font-weight:700;"></span>
+
+            <button class="btn btn-danger"
+                    style="width:auto;padding:5px 10px;font-size:12px;"
+                    onclick="logout()">
+
+                خروج
+
+            </button>
+
+        </div>
+
+        <div class="glass-card">
+
+            <h3>📋 بيانات وعلامات الطالب</h3>
+
+            <div class="meta-grid">
+
+                <p class="meta-item">
+                    <b>👤 الاسم:</b>
+                    <span id="lbl-name"></span>
+                </p>
+
+                <p class="meta-item">
+                    <b>الاكتتاب:</b>
+                    <span id="lbl-id"></span>
+                </p>
+
+                <p class="meta-item">
+                    <b>👩 الأم:</b>
+                    <span id="lbl-mother"></span>
+                </p>
+
+                <p class="meta-item">
+                    <b>📍 المحافظة:</b>
+                    <span id="lbl-city"></span>
+                </p>
+
+                <p class="meta-item">
+                    <b>📊 المعدل:</b>
+                    <span id="lbl-average"
+                          style="font-weight:800;color:var(--accent-sky);"></span>
+                </p>
+
+            </div>
+
+            <div id="grades-container" style="margin-top:15px;"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let studentsDB = {};
+
+fetch("cvsjson (6).json")
+.then(response => response.json())
+.then(data => {
+
+    studentsDB = data;
+
+    console.log("تم تحميل بيانات الطلاب ✅");
+
+})
+.catch(error => {
+
+    console.error("خطأ بتحميل ملف JSON:", error);
+
+});
+
+const subjectsSpecs = {
+
+    "الرياضيات":{max:600,min:240},
+    "اللغة العربية":{max:400,min:160},
+    "الفيزياء":{max:400,min:160},
+    "اللغة الإنكليزية":{max:300,min:120},
+    "اللغة الفرنسية":{max:300,min:120},
+    "علم الأحياء":{max:300,min:120},
+    "الكيمياء":{max:200,min:80},
+    "التربية الوطنية":{max:200,min:80}
+
+};
+
+function login(){
+
+    const seatNum=document.getElementById("seat-number").value.trim();
+
+    if(studentsDB[seatNum]){
+
+        document.getElementById("login-screen").classList.add("hidden");
+
+        document.getElementById("dashboard-screen").classList.remove("hidden");
+
+        buildDashboard(studentsDB[seatNum]);
+
+    }else{
+
+        document.getElementById("login-error").classList.remove("hidden");
+
+    }
+
+}
+
+function logout(){
+
+    document.getElementById("dashboard-screen").classList.add("hidden");
+
+    document.getElementById("login-screen").classList.remove("hidden");
+
+}
+
+function buildDashboard(student){
+
+    document.getElementById("welcome-message").innerText=`الاكتتاب: ${student.info.id}`;
+
+    document.getElementById("lbl-name").innerText=student.info.name;
+    document.getElementById("lbl-id").innerText=student.info.id;
+    document.getElementById("lbl-mother").innerText=student.info.mother;
+    document.getElementById("lbl-city").innerText=student.info.city;
+
+    let sum2700=0;
+
+    for(let sub in subjectsSpecs){
+        sum2700+=student.grades[sub];
+    }
+
+    let totalAll=sum2700+student.grades["التربية الدينية"];
+
+    let avg=((totalAll/2900)*100).toFixed(2);
+
+    document.getElementById("lbl-average").innerText=`${avg}%`;
+
+    const container=document.getElementById("grades-container");
+
+    container.innerHTML="";
+
+    for(let sub in subjectsSpecs){
+
+        let score=student.grades[sub];
+
+        let isFailed=score<subjectsSpecs[sub].min;
+
+        let cardColorClass=isFailed?'grade-fail':'grade-pass';
+
+        container.innerHTML+=`
+
+            <div class="strip-card">
+
+                <div class="strip-top">
+
+                    <span class="strip-title">${sub}</span>
+
+                </div>
+
+                <div class="strip-meta-row">
+
+                    <div>
+                        الأعلى:
+                        <b class="text-up">${subjectsSpecs[sub].max}</b>
+                    </div>
+
+                    <div>
+                        الرسوب:
+                        <b class="text-down">${subjectsSpecs[sub].min}</b>
+                    </div>
+
+                </div>
+
+                <div class="strip-score-box">
+
+                    <span class="score-value ${cardColorClass}">
+                        ${score}
+                    </span>
+
+                    <span style="font-size:11px;font-weight:bold;">
+                        ${isFailed?'⚠️ راسب':'✅ ناجح'}
+                    </span>
+
+                </div>
+
+            </div>
+
+        `;
+    }
+
+    let religion=student.grades["التربية الدينية"];
+
+    let religionFail=religion<80;
+
+    let religionClass=religionFail?'grade-fail':'grade-pass';
+
+    container.innerHTML+=`
+
+        <div class="strip-card">
+
+            <div class="strip-top">
+
+                <span class="strip-title">
+                    ☪️ التربية الدينية
+                </span>
+
+            </div>
+
+            <div class="strip-score-box">
+
+                <span class="score-value ${religionClass}">
+                    ${religion}
+                </span>
+
+                <span style="font-size:11px;font-weight:bold;">
+                    ${religionFail?'⚠️ راسب':'✅ ناجح'}
+                </span>
+
+            </div>
+
+        </div>
+
+    `;
+
+    container.innerHTML+=`
+
+        <div class="strip-card strip-total-2700">
+
+            <div class="strip-top">
+
+                <span class="strip-title">
+                    🏆 المجموع النهائي
+                </span>
+
+            </div>
+
+            <div class="strip-score-box">
+
+                <span class="score-value grade-pass">
+                    ${totalAll}
+                </span>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+</script>
+
+</body>
+</html>
